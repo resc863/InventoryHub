@@ -1,0 +1,4 @@
+/ClientApp/bin/*
+/ClientApp/obj/*
+/ServerApp/bin/*
+/ServerApp/obj/*

@@ -1,0 +1,87 @@
+﻿@page "/"
+
+<PageTitle>Home - FullStack Demo</PageTitle>
+
+<div class="container">
+    <div class="py-5 text-center">
+        <h1 class="display-4 fw-bold text-primary">
+            <span class="bi bi-stack me-2"></span>FullStack Demo
+        </h1>
+        <p class="lead text-muted">
+            .NET 10 Blazor WebAssembly + ASP.NET Core Minimal API
+        </p>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-6">
+            <div class="card h-100 border-primary">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><span class="bi bi-window me-2"></span>Frontend (ClientApp)</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><span class="bi bi-check-circle-fill text-success me-2"></span>Blazor WebAssembly</li>
+                        <li class="mb-2"><span class="bi bi-check-circle-fill text-success me-2"></span>.NET 10.0</li>
+                        <li class="mb-2"><span class="bi bi-check-circle-fill text-success me-2"></span>Bootstrap 5 UI</li>
+                        <li class="mb-2"><span class="bi bi-check-circle-fill text-success me-2"></span>Responsive Design</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100 border-success">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><span class="bi bi-server me-2"></span>Backend (ServerApp)</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><span class="bi bi-check-circle-fill text-success me-2"></span>ASP.NET Core Minimal API</li>
+                        <li class="mb-2"><span class="bi bi-check-circle-fill text-success me-2"></span>.NET 10.0</li>
+                        <li class="mb-2"><span class="bi bi-check-circle-fill text-success me-2"></span>RESTful JSON API</li>
+                        <li class="mb-2"><span class="bi bi-check-circle-fill text-success me-2"></span>CORS Enabled</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><span class="bi bi-signpost-2 me-2"></span>Quick Navigation</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <a href="products" class="btn btn-outline-primary w-100 py-3">
+                        <span class="bi bi-box-seam d-block fs-2 mb-2"></span>
+                        Product Catalog
+                        <small class="d-block text-muted">View products from API</small>
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a href="counter" class="btn btn-outline-secondary w-100 py-3">
+                        <span class="bi bi-plus-circle d-block fs-2 mb-2"></span>
+                        Counter
+                        <small class="d-block text-muted">Interactive demo</small>
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a href="weather" class="btn btn-outline-info w-100 py-3">
+                        <span class="bi bi-cloud-sun d-block fs-2 mb-2"></span>
+                        Weather
+                        <small class="d-block text-muted">Local JSON data</small>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="alert alert-info">
+        <h6><span class="bi bi-info-circle me-2"></span>API Endpoints</h6>
+        <ul class="mb-0">
+            <li><code>GET /api/products</code> - Get all products</li>
+            <li><code>GET /api/products/{'{'}id{'}'}</code> - Get product by ID</li>
+            <li><code>GET /api/categories</code> - Get all categories</li>
+        </ul>
+    </div>
+</div>

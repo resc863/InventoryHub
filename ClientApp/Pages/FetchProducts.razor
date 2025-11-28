@@ -1,0 +1,211 @@
+@page "/products"
+@using System.Net.Http.Json
+@using System.Text.Json
+@inject HttpClient Http
+
+<PageTitle>Products - FullStack Demo</PageTitle>
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">
+            <span class="bi bi-box-seam me-2"></span>Product Catalog
+        </h2>
+        <button class="btn btn-outline-primary btn-sm" @onclick="RefreshData" disabled="@isLoading">
+            <span class="@(isLoading ? "spinner-border spinner-border-sm" : "bi bi-arrow-clockwise")"></span>
+            @(isLoading ? "Loading..." : "Refresh")
+        </button>
+    </div>
+
+    @if (errorMessage != null)
+    {
+        <div class="alert alert-danger d-flex align-items-center" role="alert">
+            <span class="bi bi-exclamation-triangle-fill me-2"></span>
+            <div>
+                <strong>Error:</strong> @errorMessage
+                <button class="btn btn-link p-0 ms-2" @onclick="RefreshData">Try again</button>
+            </div>
+        </div>
+    }
+    else if (apiResponse == null)
+    {
+        <div class="d-flex justify-content-center align-items-center" style="min-height: 200px;">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <span class="ms-3 text-muted">Loading products from API...</span>
+        </div>
+    }
+    else if (apiResponse.Success && apiResponse.Data != null)
+    {
+        <div class="row mb-3">
+            <div class="col">
+                <div class="d-flex justify-content-between align-items-center bg-light rounded p-2">
+                    <span class="text-muted">
+                        <strong>@apiResponse.Meta?.TotalCount</strong> products found | 
+                        Page <strong>@apiResponse.Meta?.Page</strong> of <strong>@apiResponse.Meta?.TotalPages</strong>
+                    </span>
+                    <small class="text-muted">
+                        Last updated: @apiResponse.Timestamp?.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th scope="col" style="width: 60px;">#</th>
+                        <th scope="col">Product</th>
+                        <th scope="col">Category</th>
+                        <th scope="col" class="text-end">Price</th>
+                        <th scope="col" class="text-center">Stock</th>
+                        <th scope="col">Created</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var product in apiResponse.Data)
+                    {
+                        <tr>
+                            <td><span class="badge bg-secondary">@product.Id</span></td>
+                            <td>
+                                <div class="fw-semibold">@product.Name</div>
+                                <small class="text-muted">@product.Description</small>
+                            </td>
+                            <td>
+                                @if (product.Category != null)
+                                {
+                                    <span class="badge bg-info text-dark">@product.Category.Name</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <span class="fw-bold text-success">$@product.Price.ToString("N2")</span>
+                            </td>
+                            <td class="text-center">
+                                @if (product.Stock > 50)
+                                {
+                                    <span class="badge bg-success">@product.Stock in stock</span>
+                                }
+                                else if (product.Stock > 10)
+                                {
+                                    <span class="badge bg-warning text-dark">@product.Stock in stock</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Low: @product.Stock</span>
+                                }
+                            </td>
+                            <td>
+                                <small class="text-muted">@product.CreatedAt?.ToLocalTime().ToString("MMM dd, yyyy")</small>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning d-flex align-items-center" role="alert">
+            <span class="bi bi-info-circle-fill me-2"></span>
+            <div>@apiResponse?.Message</div>
+        </div>
+    }
+</div>
+
+@code {
+    private ApiResponse<Product>? apiResponse;
+    private string? errorMessage;
+    private bool isLoading = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadProducts();
+    }
+
+    private async Task RefreshData()
+    {
+        await LoadProducts();
+    }
+
+    private async Task LoadProducts()
+    {
+        isLoading = true;
+        errorMessage = null;
+        StateHasChanged();
+
+        try
+        {
+            var options = new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true
+            };
+
+            var response = await Http.GetAsync("/api/products");
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                errorMessage = $"Server returned {(int)response.StatusCode} {response.ReasonPhrase}";
+                return;
+            }
+
+            var json = await response.Content.ReadAsStringAsync();
+            apiResponse = JsonSerializer.Deserialize<ApiResponse<Product>>(json, options);
+        }
+        catch (HttpRequestException ex)
+        {
+            errorMessage = $"Network error: {ex.Message}. Please check if the server is running.";
+        }
+        catch (JsonException ex)
+        {
+            errorMessage = $"Data parsing error: {ex.Message}";
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Unexpected error: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    // ==================== Models ====================
+    
+    public class ApiResponse<T>
+    {
+        public bool Success { get; set; }
+        public string Message { get; set; } = string.Empty;
+        public T[]? Data { get; set; }
+        public MetaData? Meta { get; set; }
+        public DateTime? Timestamp { get; set; }
+    }
+
+    public class MetaData
+    {
+        public int TotalCount { get; set; }
+        public int Page { get; set; }
+        public int PageSize { get; set; }
+        public int TotalPages { get; set; }
+    }
+
+    public class Product
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public decimal Price { get; set; }
+        public int Stock { get; set; }
+        public int CategoryId { get; set; }
+        public Category? Category { get; set; }
+        public DateTime? CreatedAt { get; set; }
+    }
+
+    public class Category
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+    }
+}
+
